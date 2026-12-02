@@ -33,6 +33,7 @@ use OpenColibri\Starter\Plugins\Installer\RefundInstaller;
 use OpenColibri\Starter\Plugins\Installer\SeoInstaller;
 use OpenColibri\Starter\Plugins\Installer\SitemapInstaller;
 use OpenColibri\Starter\Plugins\Installer\StripeInstaller;
+use OpenColibri\Starter\Plugins\Installer\TermsInstaller;
 use OpenColibri\Starter\Plugins\Installer\TwoFactorAuthInstaller;
 use OpenColibri\Starter\Plugins\Installer\WishlistInstaller;
 use OpenColibri\Starter\Plugins\Remover\AiDevToolsRemover;
@@ -50,6 +51,7 @@ use OpenColibri\Starter\Plugins\Remover\RecaptchaRemover;
 use OpenColibri\Starter\Plugins\Remover\SeoRemover;
 use OpenColibri\Starter\Plugins\Remover\SitemapRemover;
 use OpenColibri\Starter\Plugins\Remover\StripeRemover;
+use OpenColibri\Starter\Plugins\Remover\TermsRemover;
 use OpenColibri\Starter\Plugins\Remover\TwoFactorAuthRemover;
 use OpenColibri\Starter\Plugins\Remover\WishlistRemover;
 use OpenColibri\Starter\Plugins\Tasks\PluginTasks;
@@ -80,6 +82,7 @@ function initialize(AfterBootEvent $afterBootEvent): void
     PluginTasks::addInstaller(new SeoInstaller());
     PluginTasks::addInstaller(new SitemapInstaller());
     PluginTasks::addInstaller(new StripeInstaller());
+    PluginTasks::addInstaller(new TermsInstaller());
     PluginTasks::addInstaller(new TwoFactorAuthInstaller());
     PluginTasks::addInstaller(new WishlistInstaller());
 
@@ -97,6 +100,7 @@ function initialize(AfterBootEvent $afterBootEvent): void
     PluginTasks::addRemover(new SeoRemover());
     PluginTasks::addRemover(new SitemapRemover());
     PluginTasks::addRemover(new StripeRemover());
+    PluginTasks::addRemover(new TermsRemover());
     PluginTasks::addRemover(new TwoFactorAuthRemover());
     PluginTasks::addRemover(new WishlistRemover());
 
