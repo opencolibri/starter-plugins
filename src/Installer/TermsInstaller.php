@@ -55,7 +55,7 @@ final readonly class TermsInstaller implements GroupedPluginInstallerInterface
         Composer::allowContribRecipes($app);
         // The plugin has no recipe, and does not compile without its routes: clear the cache once they are there.
         // Its 3.0 beta still requires doctrine/persistence 3 and Symfony UX 2: --with-all-dependencies downgrades them
-        // (and doctrine/doctrine-bundle to 2.x) until the plugin allows the newer ones (opencolibri/colibri-starter#78).
+        // (and doctrine/doctrine-bundle to 2.x) until the plugin allows the newer ones (opencolibri/starter#78).
         Docker::run($app, \sprintf('composer require %s --with-all-dependencies --no-scripts', escapeshellarg(self::PACKAGE . ':' . self::CONSTRAINT)));
         Symfony::addBundle($app, self::BUNDLE);
 
