@@ -15,7 +15,7 @@ use OpenColibri\Starter\Plugins\PluginRemoval;
 
 use function Castor\io;
 
-final readonly class SeoInstaller implements GroupedPluginInstallerInterface
+final readonly class SeoInstaller implements GroupedPluginInstallerInterface, LicensedPluginInstallerInterface
 {
     public const string BUNDLE = 'Dedi\\SyliusSEOPlugin\\DediSyliusSEOPlugin';
 
@@ -119,6 +119,11 @@ final readonly class SeoInstaller implements GroupedPluginInstallerInterface
     public function package(): string
     {
         return 'dedi/sylius-seo-plugin';
+    }
+
+    public function license(): string
+    {
+        return 'MIT';
     }
 
     public function group(): string

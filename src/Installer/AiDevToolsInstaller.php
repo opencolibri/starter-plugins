@@ -10,7 +10,7 @@ use OpenColibri\Starter\Core\Util\Docker;
 
 use function Castor\io;
 
-final readonly class AiDevToolsInstaller implements GroupedPluginInstallerInterface
+final readonly class AiDevToolsInstaller implements GroupedPluginInstallerInterface, LicensedPluginInstallerInterface
 {
     public function name(): string
     {
@@ -25,6 +25,11 @@ final readonly class AiDevToolsInstaller implements GroupedPluginInstallerInterf
     public function package(): string
     {
         return 'sylius/sylius-ai-dev-tools';
+    }
+
+    public function license(): string
+    {
+        return 'MIT';
     }
 
     public function group(): string

@@ -11,6 +11,7 @@ use OpenColibri\Starter\Core\Component\ComponentChoices;
 use OpenColibri\Starter\Core\Component\InstallerInterface;
 use OpenColibri\Starter\Core\Component\RemoverInterface;
 use OpenColibri\Starter\Plugins\Installer\GroupedPluginInstallerInterface;
+use OpenColibri\Starter\Plugins\Installer\LicensedPluginInstallerInterface;
 use OpenColibri\Starter\Plugins\Installer\PluginInstallerInterface;
 use OpenColibri\Starter\Plugins\PluginCategory;
 
@@ -193,7 +194,20 @@ final class PluginTasks
      */
     public static function choices(array $components): array
     {
-        return ComponentChoices::build($components);
+        $choices = ComponentChoices::build($components);
+
+        // The license of the plugin, the one of its installer for a remover.
+        foreach ($choices as $name => $label) {
+            $component = $components[$name];
+            $installer = $component instanceof PluginInstallerInterface ? $component : (self::$installers[$name] ?? null);
+            $license = $installer instanceof LicensedPluginInstallerInterface ? $installer->license() : null;
+
+            if (null !== $license && '' !== $license) {
+                $choices[$name] = \sprintf('%s [%s]', $label, $license);
+            }
+        }
+
+        return $choices;
     }
 
     /**
@@ -225,6 +239,21 @@ final class PluginTasks
         ksort($categories);
 
         return $categories;
+    }
+
+    /**
+     * @return array<string, string|null> the license of each plugin sylius:plugin:add can install (SPDX identifier, see
+     *                                    LicensedPluginInstallerInterface), null when unknown, sorted by name
+     */
+    public static function licenses(): array
+    {
+        $licenses = array_map(
+            static fn(PluginInstallerInterface $installer): ?string => $installer instanceof LicensedPluginInstallerInterface ? $installer->license() : null,
+            self::$installers,
+        );
+        ksort($licenses);
+
+        return $licenses;
     }
 
     /**

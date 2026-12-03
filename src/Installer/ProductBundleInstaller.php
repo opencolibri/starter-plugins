@@ -14,7 +14,7 @@ use OpenColibri\Starter\Core\Util\Symfony;
 
 use function Castor\io;
 
-final readonly class ProductBundleInstaller implements GroupedPluginInstallerInterface
+final readonly class ProductBundleInstaller implements GroupedPluginInstallerInterface, LicensedPluginInstallerInterface
 {
     public function name(): string
     {
@@ -29,6 +29,11 @@ final readonly class ProductBundleInstaller implements GroupedPluginInstallerInt
     public function package(): string
     {
         return 'sylius/product-bundle-plugin';
+    }
+
+    public function license(): string
+    {
+        return 'MIT';
     }
 
     public function group(): string

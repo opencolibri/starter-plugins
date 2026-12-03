@@ -21,6 +21,7 @@ use OpenColibri\Starter\Plugins\Installer\CmsInstaller;
 use OpenColibri\Starter\Plugins\Installer\EuVatInstaller;
 use OpenColibri\Starter\Plugins\Installer\GdprInstaller;
 use OpenColibri\Starter\Plugins\Installer\InvoicingInstaller;
+use OpenColibri\Starter\Plugins\Installer\LiveOnePageCheckoutInstaller;
 use OpenColibri\Starter\Plugins\Installer\MediaInstaller;
 use OpenColibri\Starter\Plugins\Installer\MollieInstaller;
 use OpenColibri\Starter\Plugins\Installer\PaymentGatewaysSyliusInstallerExtension;
@@ -44,6 +45,7 @@ use OpenColibri\Starter\Plugins\Remover\CmsRemover;
 use OpenColibri\Starter\Plugins\Remover\EuVatRemover;
 use OpenColibri\Starter\Plugins\Remover\GdprRemover;
 use OpenColibri\Starter\Plugins\Remover\InvoicingRemover;
+use OpenColibri\Starter\Plugins\Remover\LiveOnePageCheckoutRemover;
 use OpenColibri\Starter\Plugins\Remover\MollieRemover;
 use OpenColibri\Starter\Plugins\Remover\PaypalRemover;
 use OpenColibri\Starter\Plugins\Remover\PluginRemoverDescriptor;
@@ -73,6 +75,7 @@ function initialize(AfterBootEvent $afterBootEvent): void
     PluginTasks::addInstaller(new EuVatInstaller());
     PluginTasks::addInstaller(new GdprInstaller());
     PluginTasks::addInstaller(new InvoicingInstaller());
+    PluginTasks::addInstaller(new LiveOnePageCheckoutInstaller());
     PluginTasks::addInstaller(new MediaInstaller());
     PluginTasks::addInstaller(new MollieInstaller());
     PluginTasks::addInstaller(new PaypalInstaller());
@@ -94,6 +97,7 @@ function initialize(AfterBootEvent $afterBootEvent): void
     PluginTasks::addRemover(new EuVatRemover());
     PluginTasks::addRemover(new GdprRemover());
     PluginTasks::addRemover(new InvoicingRemover());
+    PluginTasks::addRemover(new LiveOnePageCheckoutRemover());
     PluginTasks::addRemover(new MollieRemover());
     PluginTasks::addRemover(new PaypalRemover());
     PluginTasks::addRemover(new RecaptchaRemover());
@@ -109,7 +113,7 @@ function initialize(AfterBootEvent $afterBootEvent): void
 
         if (null !== $descriptor) {
             PluginTasks::addInstaller($descriptor->installer instanceof \ReflectionFunction
-                ? new CallablePluginInstaller($descriptor->attribute->name, $descriptor->installer->getClosure(), $descriptor->attribute->description, $descriptor->attribute->package, $descriptor->attribute->group)
+                ? new CallablePluginInstaller($descriptor->attribute->name, $descriptor->installer->getClosure(), $descriptor->attribute->description, $descriptor->attribute->package, $descriptor->attribute->group, $descriptor->attribute->license)
                 : $descriptor->installer);
         }
 
@@ -137,7 +141,7 @@ function resolve_plugin_installer(\ReflectionFunction|\ReflectionClass $reflecti
         return new PluginInstallerDescriptor($attribute, $installer);
     }
 
-    return new PluginInstallerDescriptor($attribute, new CallablePluginInstaller($attribute->name, static fn(App $app) => $installer($app), $attribute->description, $attribute->package, $attribute->group));
+    return new PluginInstallerDescriptor($attribute, new CallablePluginInstaller($attribute->name, static fn(App $app) => $installer($app), $attribute->description, $attribute->package, $attribute->group, $attribute->license));
 }
 
 function resolve_plugin_remover(\ReflectionFunction|\ReflectionClass $reflection): ?PluginRemoverDescriptor

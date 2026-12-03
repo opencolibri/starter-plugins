@@ -12,7 +12,7 @@ use OpenColibri\Starter\Core\Util\Symfony;
 
 use function Castor\io;
 
-final readonly class StripeInstaller implements GroupedPluginInstallerInterface
+final readonly class StripeInstaller implements GroupedPluginInstallerInterface, LicensedPluginInstallerInterface
 {
     public function name(): string
     {
@@ -27,6 +27,11 @@ final readonly class StripeInstaller implements GroupedPluginInstallerInterface
     public function package(): string
     {
         return 'flux-se/sylius-stripe-plugin';
+    }
+
+    public function license(): string
+    {
+        return 'MIT';
     }
 
     public function group(): string

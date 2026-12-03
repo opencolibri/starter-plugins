@@ -13,7 +13,7 @@ use OpenColibri\Starter\Core\Util\Symfony;
 
 use function Castor\io;
 
-final readonly class WishlistInstaller implements GroupedPluginInstallerInterface
+final readonly class WishlistInstaller implements GroupedPluginInstallerInterface, LicensedPluginInstallerInterface
 {
     public function name(): string
     {
@@ -28,6 +28,11 @@ final readonly class WishlistInstaller implements GroupedPluginInstallerInterfac
     public function package(): string
     {
         return 'sylius/wishlist-plugin';
+    }
+
+    public function license(): string
+    {
+        return 'MIT';
     }
 
     public function group(): string

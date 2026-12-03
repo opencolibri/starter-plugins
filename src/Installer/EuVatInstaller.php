@@ -14,7 +14,7 @@ use OpenColibri\Starter\Plugins\PluginResourceCopier;
 
 use function Castor\io;
 
-final readonly class EuVatInstaller implements GroupedPluginInstallerInterface
+final readonly class EuVatInstaller implements GroupedPluginInstallerInterface, LicensedPluginInstallerInterface
 {
     public const string PACKAGE = 'flux-se/sylius-eu-vat-plugin';
 
@@ -61,6 +61,11 @@ final readonly class EuVatInstaller implements GroupedPluginInstallerInterface
     public function package(): string
     {
         return self::PACKAGE;
+    }
+
+    public function license(): string
+    {
+        return 'MIT';
     }
 
     public function group(): string

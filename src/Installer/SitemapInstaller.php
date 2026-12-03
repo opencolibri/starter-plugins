@@ -11,7 +11,7 @@ use OpenColibri\Starter\Core\Util\Symfony;
 
 use function Castor\io;
 
-final readonly class SitemapInstaller implements GroupedPluginInstallerInterface
+final readonly class SitemapInstaller implements GroupedPluginInstallerInterface, LicensedPluginInstallerInterface
 {
     public const string PACKAGE = 'stefandoorn/sitemap-plugin';
 
@@ -28,6 +28,11 @@ final readonly class SitemapInstaller implements GroupedPluginInstallerInterface
     public function package(): string
     {
         return self::PACKAGE;
+    }
+
+    public function license(): string
+    {
+        return 'MIT';
     }
 
     public function group(): string

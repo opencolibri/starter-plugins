@@ -14,7 +14,7 @@ use OpenColibri\Starter\Plugins\PluginResourceCopier;
 
 use function Castor\io;
 
-final readonly class TermsInstaller implements GroupedPluginInstallerInterface
+final readonly class TermsInstaller implements GroupedPluginInstallerInterface, LicensedPluginInstallerInterface
 {
     public const string PACKAGE = 'setono/sylius-terms-plugin';
 
@@ -38,6 +38,11 @@ final readonly class TermsInstaller implements GroupedPluginInstallerInterface
     public function package(): string
     {
         return self::PACKAGE;
+    }
+
+    public function license(): string
+    {
+        return 'MIT';
     }
 
     public function group(): string

@@ -14,5 +14,7 @@ class AsPluginInstaller
         public ?string $package = null,
         /** The category of the plugin (GroupedPluginInstallerInterface constants, see PluginCategory), such as PAYMENT for a payment gateway. */
         public ?string $group = null,
+        /** The SPDX identifier of the license of the plugin (MIT, BUSL-1.1...), displayed next to it in the plugin lists. */
+        public ?string $license = null,
     ) {}
 }

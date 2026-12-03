@@ -13,7 +13,7 @@ use OpenColibri\Starter\Core\Util\Symfony;
 use function Castor\fs;
 use function Castor\io;
 
-final readonly class RefundInstaller implements GroupedPluginInstallerInterface
+final readonly class RefundInstaller implements GroupedPluginInstallerInterface, LicensedPluginInstallerInterface
 {
     public function name(): string
     {
@@ -28,6 +28,11 @@ final readonly class RefundInstaller implements GroupedPluginInstallerInterface
     public function package(): string
     {
         return 'sylius/refund-plugin';
+    }
+
+    public function license(): string
+    {
+        return 'MIT';
     }
 
     public function group(): string

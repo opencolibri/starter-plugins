@@ -13,7 +13,7 @@ use OpenColibri\Starter\Core\Util\Symfony;
 use function Castor\fs;
 use function Castor\io;
 
-final readonly class InvoicingInstaller implements GroupedPluginInstallerInterface
+final readonly class InvoicingInstaller implements GroupedPluginInstallerInterface, LicensedPluginInstallerInterface
 {
     public function name(): string
     {
@@ -28,6 +28,11 @@ final readonly class InvoicingInstaller implements GroupedPluginInstallerInterfa
     public function package(): string
     {
         return 'sylius/invoicing-plugin';
+    }
+
+    public function license(): string
+    {
+        return 'MIT';
     }
 
     public function group(): string

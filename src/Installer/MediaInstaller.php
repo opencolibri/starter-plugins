@@ -17,7 +17,7 @@ use OpenColibri\Starter\Plugins\PluginRemoval;
 use function Castor\fs;
 use function Castor\io;
 
-final readonly class MediaInstaller implements GroupedPluginInstallerInterface
+final readonly class MediaInstaller implements GroupedPluginInstallerInterface, LicensedPluginInstallerInterface
 {
     /** The image tables the media column is added to. */
     private const array TABLES = ['sylius_avatar_image', 'sylius_product_image', 'sylius_taxon_image'];
@@ -35,6 +35,11 @@ final readonly class MediaInstaller implements GroupedPluginInstallerInterface
     public function package(): string
     {
         return 'jolicode/media-bundle';
+    }
+
+    public function license(): string
+    {
+        return 'MIT';
     }
 
     public function group(): string

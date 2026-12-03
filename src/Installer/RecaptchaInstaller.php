@@ -13,7 +13,7 @@ use OpenColibri\Starter\Plugins\PluginResourceCopier;
 
 use function Castor\io;
 
-final readonly class RecaptchaInstaller implements GroupedPluginInstallerInterface
+final readonly class RecaptchaInstaller implements GroupedPluginInstallerInterface, LicensedPluginInstallerInterface
 {
     public function name(): string
     {
@@ -28,6 +28,11 @@ final readonly class RecaptchaInstaller implements GroupedPluginInstallerInterfa
     public function package(): string
     {
         return 'karser/karser-recaptcha3-bundle';
+    }
+
+    public function license(): string
+    {
+        return 'MIT';
     }
 
     public function group(): string

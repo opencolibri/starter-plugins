@@ -14,7 +14,7 @@ use OpenColibri\Starter\Plugins\PluginResourceCopier;
 use function Castor\fs;
 use function Castor\io;
 
-final readonly class AltchaInstaller implements GroupedPluginInstallerInterface
+final readonly class AltchaInstaller implements GroupedPluginInstallerInterface, LicensedPluginInstallerInterface
 {
     public function name(): string
     {
@@ -29,6 +29,11 @@ final readonly class AltchaInstaller implements GroupedPluginInstallerInterface
     public function package(): string
     {
         return 'tito10047/altcha-bundle';
+    }
+
+    public function license(): string
+    {
+        return 'MIT';
     }
 
     public function group(): string

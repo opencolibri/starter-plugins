@@ -15,7 +15,7 @@ use OpenColibri\Starter\Plugins\PluginRemoval;
 
 use function Castor\io;
 
-final readonly class TwoFactorAuthInstaller implements GroupedPluginInstallerInterface
+final readonly class TwoFactorAuthInstaller implements GroupedPluginInstallerInterface, LicensedPluginInstallerInterface
 {
     public const string INTERFACE = 'BitExpert\\SyliusTwoFactorAuthPlugin\\Entity\\TwoFactorAuthInterface';
 
@@ -37,6 +37,11 @@ final readonly class TwoFactorAuthInstaller implements GroupedPluginInstallerInt
     public function package(): string
     {
         return 'bitexpert/sylius-2fa-plugin';
+    }
+
+    public function license(): string
+    {
+        return 'MIT';
     }
 
     public function group(): string

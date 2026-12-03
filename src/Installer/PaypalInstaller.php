@@ -12,7 +12,7 @@ use OpenColibri\Starter\Core\Util\Symfony;
 
 use function Castor\io;
 
-final readonly class PaypalInstaller implements GroupedPluginInstallerInterface
+final readonly class PaypalInstaller implements GroupedPluginInstallerInterface, LicensedPluginInstallerInterface
 {
     public function name(): string
     {
@@ -27,6 +27,11 @@ final readonly class PaypalInstaller implements GroupedPluginInstallerInterface
     public function package(): string
     {
         return 'sylius/paypal-plugin';
+    }
+
+    public function license(): string
+    {
+        return 'MIT';
     }
 
     public function group(): string

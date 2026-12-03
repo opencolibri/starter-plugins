@@ -13,12 +13,14 @@ use OpenColibri\Starter\Core\Component\CallableRemover;
 use OpenColibri\Starter\Plugins\Installer\CallablePluginInstaller;
 use OpenColibri\Starter\Plugins\Installer\CmsInstaller;
 use OpenColibri\Starter\Plugins\Installer\GroupedPluginInstallerInterface;
+use OpenColibri\Starter\Plugins\Installer\LiveOnePageCheckoutInstaller;
 use OpenColibri\Starter\Plugins\Installer\MollieInstaller;
 use OpenColibri\Starter\Plugins\Installer\PaypalInstaller;
 use OpenColibri\Starter\Plugins\Installer\StripeInstaller;
 use OpenColibri\Starter\Plugins\Installer\ProductBundleInstaller;
 use OpenColibri\Starter\Plugins\Installer\WishlistInstaller;
 use OpenColibri\Starter\Plugins\Remover\ApiRemover;
+use OpenColibri\Starter\Plugins\Remover\LiveOnePageCheckoutRemover;
 use OpenColibri\Starter\Plugins\Tasks\PluginTasks;
 use Symfony\Component\Console\Exception\MissingInputException;
 use Symfony\Component\Console\Input\ArrayInput;
@@ -69,7 +71,7 @@ final class PluginTasksTest extends TestCase
     public function testItLabelsChoicesWithTheDescription(): void
     {
         static::assertSame([
-            'cms' => 'cms - CMS plugin for Sylius applications, by Sylius',
+            'cms' => 'cms - CMS plugin for Sylius applications, by Sylius [MIT]',
         ], PluginTasks::choices(['cms' => new CmsInstaller()]));
     }
 
@@ -102,13 +104,41 @@ final class PluginTasksTest extends TestCase
         PluginTasks::addRemover(new ApiRemover());
 
         static::assertSame([
-            'cms' => 'cms - CMS plugin for Sylius applications, by Sylius',
-            'product_bundle' => 'product_bundle - Product bundle for Sylius, by Sylius',
+            'cms' => 'cms - CMS plugin for Sylius applications, by Sylius [MIT]',
+            'product_bundle' => 'product_bundle - Product bundle for Sylius, by Sylius [MIT]',
         ], PluginTasks::choices((new \ReflectionProperty(PluginTasks::class, 'installers'))->getValue()));
 
         static::assertSame([
             'api' => 'api - Sylius API and its test tooling, by Sylius',
         ], PluginTasks::choices((new \ReflectionProperty(PluginTasks::class, 'removers'))->getValue()));
+    }
+
+    public function testItLabelsARemoverWithTheLicenseOfItsInstaller(): void
+    {
+        PluginTasks::addInstaller(new LiveOnePageCheckoutInstaller());
+
+        static::assertSame([
+            'api' => 'api - Sylius API and its test tooling, by Sylius',
+            'live_one_page_checkout' => 'live_one_page_checkout - Remove the one page checkout, back to the checkout steps, by Sylius [BUSL-1.1]',
+        ], PluginTasks::choices([
+            'live_one_page_checkout' => new LiveOnePageCheckoutRemover(),
+            'api' => new ApiRemover(),
+        ]));
+    }
+
+    public function testItListsTheLicenseOfEachPlugin(): void
+    {
+        PluginTasks::addInstaller(new LiveOnePageCheckoutInstaller());
+        PluginTasks::addInstaller(new CallablePluginInstaller('acme_loyalty', static fn(): null => null, 'Acme loyalty', license: 'Apache-2.0'));
+        PluginTasks::addInstaller(new CallablePluginInstaller('acme_unknown', static fn(): null => null, 'Acme unknown'));
+        PluginTasks::addInstaller(new CmsInstaller());
+
+        static::assertSame([
+            'acme_loyalty' => 'Apache-2.0',
+            'acme_unknown' => null,
+            'cms' => 'MIT',
+            'live_one_page_checkout' => 'BUSL-1.1',
+        ], PluginTasks::licenses());
     }
 
     public function testItListsTheComposerPackageOfEachPluginThatRequiresOne(): void
@@ -133,7 +163,7 @@ final class PluginTasksTest extends TestCase
             ->method('choice')
             ->with(
                 'Which plugins would you like to install?',
-                ['cms' => 'cms - CMS plugin for Sylius applications, by Sylius'],
+                ['cms' => 'cms - CMS plugin for Sylius applications, by Sylius [MIT]'],
                 null,
                 true,
             )

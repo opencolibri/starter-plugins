@@ -12,7 +12,7 @@ use OpenColibri\Starter\Core\Util\Symfony;
 use function Castor\fs;
 use function Castor\io;
 
-final readonly class GdprInstaller implements GroupedPluginInstallerInterface
+final readonly class GdprInstaller implements GroupedPluginInstallerInterface, LicensedPluginInstallerInterface
 {
     public function name(): string
     {
@@ -27,6 +27,11 @@ final readonly class GdprInstaller implements GroupedPluginInstallerInterface
     public function package(): string
     {
         return 'synolia/sylius-gdpr-plugin';
+    }
+
+    public function license(): string
+    {
+        return 'EUPL-1.2';
     }
 
     public function group(): string

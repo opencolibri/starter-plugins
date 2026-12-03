@@ -13,7 +13,7 @@ use OpenColibri\Starter\Plugins\Attribute\AsPluginInstaller;
 use function Castor\fs;
 use function Castor\io;
 
-final readonly class BugSnagInstaller implements GroupedPluginInstallerInterface
+final readonly class BugSnagInstaller implements GroupedPluginInstallerInterface, LicensedPluginInstallerInterface
 {
     public function name(): string
     {
@@ -28,6 +28,11 @@ final readonly class BugSnagInstaller implements GroupedPluginInstallerInterface
     public function package(): string
     {
         return 'bugsnag/bugsnag-symfony';
+    }
+
+    public function license(): string
+    {
+        return 'MIT';
     }
 
     public function group(): string

@@ -14,7 +14,7 @@ use OpenColibri\Starter\Core\Util\Symfony;
 use function Castor\fs;
 use function Castor\io;
 
-final readonly class MollieInstaller implements GroupedPluginInstallerInterface
+final readonly class MollieInstaller implements GroupedPluginInstallerInterface, LicensedPluginInstallerInterface
 {
     /**
      * The interface and the traits the plugin needs on each sylius-standard entity.
@@ -72,6 +72,11 @@ final readonly class MollieInstaller implements GroupedPluginInstallerInterface
     public function package(): string
     {
         return 'sylius/mollie-plugin';
+    }
+
+    public function license(): string
+    {
+        return 'MIT';
     }
 
     public function group(): string
