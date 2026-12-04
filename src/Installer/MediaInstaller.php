@@ -6,6 +6,7 @@ namespace OpenColibri\Starter\Plugins\Installer;
 
 use OpenColibri\Starter\Core\App;
 use OpenColibri\Starter\Core\PhpFile;
+use OpenColibri\Starter\Core\Util\AppClass;
 use OpenColibri\Starter\Core\Util\Assets;
 use OpenColibri\Starter\Core\Util\Composer;
 use OpenColibri\Starter\Core\Util\Database;
@@ -159,12 +160,18 @@ final readonly class MediaInstaller implements GroupedPluginInstallerInterface, 
         Assets::install($app);
     }
 
+    /**
+     * The media library entry of the admin menu, in a listener of its own: never in one the application may already
+     * have, and not again when a class of src/ (moved or renamed by the developer) already adds the library route.
+     */
     private function createMediaLibraryMenu(App $app): void
     {
-        $listener = $app->directory() . '/src/Menu/Admin/AdminMenuListener.php';
+        if ([] !== AppClass::containing($app, "'joli_media_sylius_admin_explore'")) {
+            return;
+        }
 
         fs()->dumpFile(
-            $listener,
+            $app->directory() . '/src/Menu/Admin/MediaLibraryMenuListener.php',
             <<<'PHP'
                 <?php
 
@@ -175,7 +182,7 @@ final readonly class MediaInstaller implements GroupedPluginInstallerInterface, 
                 use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
 
                 #[AsEventListener(event: 'sylius.menu.admin.main')]
-                final class AdminMenuListener
+                final class MediaLibraryMenuListener
                 {
                     public function __invoke(MenuBuilderEvent $event): void
                     {
