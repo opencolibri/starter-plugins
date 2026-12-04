@@ -14,6 +14,7 @@ use OpenColibri\Starter\Core\Service\SyliusService;
 use OpenColibri\Starter\Core\Task\TaskProviderRegistry;
 use OpenColibri\Starter\Plugins\Attribute\AsPluginInstaller;
 use OpenColibri\Starter\Plugins\Attribute\AsPluginRemover;
+use OpenColibri\Starter\Plugins\Installer\AdyenInstaller;
 use OpenColibri\Starter\Plugins\Installer\AiDevToolsInstaller;
 use OpenColibri\Starter\Plugins\Installer\AltchaInstaller;
 use OpenColibri\Starter\Plugins\Installer\BugSnagInstaller;
@@ -37,6 +38,7 @@ use OpenColibri\Starter\Plugins\Installer\StripeInstaller;
 use OpenColibri\Starter\Plugins\Installer\TermsInstaller;
 use OpenColibri\Starter\Plugins\Installer\TwoFactorAuthInstaller;
 use OpenColibri\Starter\Plugins\Installer\WishlistInstaller;
+use OpenColibri\Starter\Plugins\Remover\AdyenRemover;
 use OpenColibri\Starter\Plugins\Remover\AiDevToolsRemover;
 use OpenColibri\Starter\Plugins\Remover\AltchaRemover;
 use OpenColibri\Starter\Plugins\Remover\ApiRemover;
@@ -68,6 +70,7 @@ SyliusInstallerExtensions::register('payment_gateways', new PaymentGatewaysSyliu
 #[AsListener(AfterBootEvent::class)]
 function initialize(AfterBootEvent $afterBootEvent): void
 {
+    PluginTasks::addInstaller(new AdyenInstaller());
     PluginTasks::addInstaller(new AiDevToolsInstaller());
     PluginTasks::addInstaller(new AltchaInstaller());
     PluginTasks::addInstaller(new BugSnagInstaller());
@@ -89,6 +92,7 @@ function initialize(AfterBootEvent $afterBootEvent): void
     PluginTasks::addInstaller(new TwoFactorAuthInstaller());
     PluginTasks::addInstaller(new WishlistInstaller());
 
+    PluginTasks::addRemover(new AdyenRemover());
     PluginTasks::addRemover(new AiDevToolsRemover());
     PluginTasks::addRemover(new AltchaRemover());
     PluginTasks::addRemover(new ApiRemover());

@@ -6,6 +6,7 @@ namespace OpenColibri\Starter\Plugins\Tests\Unit\Installer;
 
 use Castor\Docker\Installer\InputType;
 use Castor\Docker\Installer\InstallerOptions;
+use OpenColibri\Starter\Plugins\Installer\AdyenInstaller;
 use OpenColibri\Starter\Plugins\Installer\CmsInstaller;
 use OpenColibri\Starter\Plugins\Installer\MollieInstaller;
 use OpenColibri\Starter\Plugins\Installer\PaymentGatewaysSyliusInstallerExtension;
@@ -18,7 +19,7 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(PaymentGatewaysSyliusInstallerExtension::class)]
 final class PaymentGatewaysSyliusInstallerExtensionTest extends TestCase
 {
-    private const array GATEWAYS = ['mollie', 'paypal', 'stripe'];
+    private const array GATEWAYS = ['adyen', 'mollie', 'paypal', 'stripe'];
 
     protected function setUp(): void
     {
@@ -32,6 +33,7 @@ final class PaymentGatewaysSyliusInstallerExtensionTest extends TestCase
         PluginTasks::addInstaller(new CmsInstaller());
         PluginTasks::addInstaller(new MollieInstaller());
         PluginTasks::addInstaller(new PaypalInstaller());
+        PluginTasks::addInstaller(new AdyenInstaller());
 
         $inputs = (new PaymentGatewaysSyliusInstallerExtension())->getInputs();
 
@@ -53,8 +55,8 @@ final class PaymentGatewaysSyliusInstallerExtensionTest extends TestCase
     public function testItRemovesTheGatewaysSyliusStandardShipsButWereNotPicked(): void
     {
         static::assertSame(
-            [[], ['mollie', 'paypal']],
-            PaymentGatewaysSyliusInstallerExtension::changes(['stripe'], self::GATEWAYS, ['mollie', 'paypal', 'refund', 'stripe']),
+            [[], ['adyen', 'mollie', 'paypal']],
+            PaymentGatewaysSyliusInstallerExtension::changes(['stripe'], self::GATEWAYS, ['adyen', 'mollie', 'paypal', 'refund', 'stripe']),
         );
     }
 
@@ -78,7 +80,7 @@ final class PaymentGatewaysSyliusInstallerExtensionTest extends TestCase
     {
         static::assertSame(
             [[], []],
-            PaymentGatewaysSyliusInstallerExtension::changes(['adyen', 'mollie'], self::GATEWAYS, ['mollie']),
+            PaymentGatewaysSyliusInstallerExtension::changes(['acme_pay', 'mollie'], self::GATEWAYS, ['mollie']),
         );
     }
 }

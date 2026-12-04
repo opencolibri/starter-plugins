@@ -10,6 +10,7 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use OpenColibri\Starter\Core\Component\CallableInstaller;
 use OpenColibri\Starter\Core\Component\CallableRemover;
+use OpenColibri\Starter\Plugins\Installer\AdyenInstaller;
 use OpenColibri\Starter\Plugins\Installer\CallablePluginInstaller;
 use OpenColibri\Starter\Plugins\Installer\CmsInstaller;
 use OpenColibri\Starter\Plugins\Installer\GroupedPluginInstallerInterface;
@@ -208,9 +209,10 @@ final class PluginTasksTest extends TestCase
         PluginTasks::addInstaller(new CmsInstaller());
         PluginTasks::addInstaller(new PaypalInstaller());
         PluginTasks::addInstaller(new MollieInstaller());
+        PluginTasks::addInstaller(new AdyenInstaller());
         PluginTasks::addInstaller(new CallablePluginInstaller('acme_pay', static fn(): null => null, 'Acme Pay', 'acme/sylius-pay-plugin', GroupedPluginInstallerInterface::PAYMENT));
 
-        static::assertSame(['acme_pay', 'mollie', 'paypal', 'stripe'], PluginTasks::group(GroupedPluginInstallerInterface::PAYMENT));
+        static::assertSame(['acme_pay', 'adyen', 'mollie', 'paypal', 'stripe'], PluginTasks::group(GroupedPluginInstallerInterface::PAYMENT));
         static::assertSame([], PluginTasks::group('unknown'));
     }
 
