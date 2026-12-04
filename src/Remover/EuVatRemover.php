@@ -9,6 +9,7 @@ use OpenColibri\Starter\Core\Component\RemoverInterface;
 use OpenColibri\Starter\Core\PhpFile;
 use OpenColibri\Starter\Core\Util\Composer;
 use OpenColibri\Starter\Core\Util\Docker;
+use OpenColibri\Starter\Core\Util\Entity;
 use OpenColibri\Starter\Core\Util\Symfony;
 use OpenColibri\Starter\Plugins\Installer\EuVatInstaller;
 use OpenColibri\Starter\Plugins\PluginRemoval;
@@ -41,8 +42,8 @@ final readonly class EuVatRemover implements RemoverInterface
 
         Composer::allowContribRecipes($app);
 
-        foreach (EuVatInstaller::ENTITIES as $entity => ['interface' => $interface, 'trait' => $trait]) {
-            (new PhpFile($app->directory() . '/' . $entity))
+        foreach (EuVatInstaller::ENTITIES as $model => ['interface' => $interface, 'trait' => $trait]) {
+            (new PhpFile($app->directory() . '/' . Entity::extending($app, $model)))
                 ->removeTrait($trait)
                 ->removeInterface($interface)
                 ->save()

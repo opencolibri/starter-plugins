@@ -10,6 +10,7 @@ use OpenColibri\Starter\Core\Util\Assets;
 use OpenColibri\Starter\Core\Util\Composer;
 use OpenColibri\Starter\Core\Util\Database;
 use OpenColibri\Starter\Core\Util\Docker;
+use OpenColibri\Starter\Core\Util\Entity;
 use OpenColibri\Starter\Core\Util\Symfony;
 
 use function Castor\io;
@@ -25,16 +26,17 @@ final readonly class LiveOnePageCheckoutInstaller implements GroupedPluginInstal
     public const string MIGRATIONS = 'Sylius\\LiveOnePageCheckoutPlugin\\Migrations';
 
     /**
-     * The interfaces and traits the plugin needs on the entities of the application.
+     * The interfaces and traits the plugin needs on the entities of the application, by the Sylius model they extend
+     * (the set of the plugin in sylius/sylius-rector, which only applies to its 0.1 versions).
      *
      * @var array<string, array{interface: string, traits: list<string>}>
      */
     public const array ENTITIES = [
-        'src/Entity/Channel/Channel.php' => [
+        'Sylius\\Component\\Core\\Model\\Channel' => [
             'interface' => 'Sylius\\LiveOnePageCheckoutPlugin\\Entity\\ChannelOnePageCheckoutAwareInterface',
             'traits' => ['Sylius\\LiveOnePageCheckoutPlugin\\Entity\\ChannelOnePageCheckoutAwareTrait'],
         ],
-        'src/Entity/Order/Order.php' => [
+        'Sylius\\Component\\Core\\Model\\Order' => [
             'interface' => 'Sylius\\LiveOnePageCheckoutPlugin\\Entity\\OrderAndItemPromotionTotalAwareInterface',
             'traits' => [
                 'Sylius\\LiveOnePageCheckoutPlugin\\Entity\\OrderAndItemPromotionTotalAwareTrait',
@@ -78,8 +80,8 @@ final readonly class LiveOnePageCheckoutInstaller implements GroupedPluginInstal
         Composer::allowContribRecipes($app);
         Docker::run($app, 'composer require ' . self::PACKAGE . ' --no-scripts');
 
-        foreach (self::ENTITIES as $entity => ['interface' => $interface, 'traits' => $traits]) {
-            $file = (new PhpFile($app->directory() . '/' . $entity))->addInterface($interface);
+        foreach (self::ENTITIES as $model => ['interface' => $interface, 'traits' => $traits]) {
+            $file = (new PhpFile($app->directory() . '/' . Entity::extending($app, $model)))->addInterface($interface);
 
             foreach ($traits as $trait) {
                 $file->addTrait($trait);

@@ -9,6 +9,7 @@ use OpenColibri\Starter\Core\PhpFile;
 use OpenColibri\Starter\Core\Util\Composer;
 use OpenColibri\Starter\Core\Util\Database;
 use OpenColibri\Starter\Core\Util\Docker;
+use OpenColibri\Starter\Core\Util\Entity;
 use OpenColibri\Starter\Core\Util\Symfony;
 use OpenColibri\Starter\Plugins\PluginResourceCopier;
 
@@ -23,17 +24,17 @@ final readonly class EuVatInstaller implements GroupedPluginInstallerInterface, 
     public const string MIGRATIONS = 'FluxSE\\SyliusEUVatPlugin\\Migrations';
 
     /**
-     * The sylius-standard entities the plugin needs: the base country and European zone of the channels, the VAT
+     * The entities the plugin needs, by the Sylius model they extend: the base country and European zone of the channels, the VAT
      * number of the addresses.
      *
      * @var array<string, array{interface: string, trait: string}>
      */
     public const array ENTITIES = [
-        'src/Entity/Channel/Channel.php' => [
+        'Sylius\\Component\\Core\\Model\\Channel' => [
             'interface' => 'FluxSE\\SyliusEUVatPlugin\\Entity\\EuropeanChannelAwareInterface',
             'trait' => 'FluxSE\\SyliusEUVatPlugin\\Entity\\EuropeanChannelAwareTrait',
         ],
-        'src/Entity/Addressing/Address.php' => [
+        'Sylius\\Component\\Core\\Model\\Address' => [
             'interface' => 'FluxSE\\SyliusEUVatPlugin\\Entity\\VATNumberAwareInterface',
             'trait' => 'FluxSE\\SyliusEUVatPlugin\\Entity\\VATNumberAwareTrait',
         ],
@@ -91,8 +92,8 @@ final readonly class EuVatInstaller implements GroupedPluginInstallerInterface, 
         // Its admin and shop Twig hooks.
         PluginResourceCopier::copy($app, 'eu_vat');
 
-        foreach (self::ENTITIES as $entity => ['interface' => $interface, 'trait' => $trait]) {
-            (new PhpFile($app->directory() . '/' . $entity))
+        foreach (self::ENTITIES as $model => ['interface' => $interface, 'trait' => $trait]) {
+            (new PhpFile($app->directory() . '/' . Entity::extending($app, $model)))
                 ->addInterface($interface)
                 ->addTrait($trait)
                 ->save()

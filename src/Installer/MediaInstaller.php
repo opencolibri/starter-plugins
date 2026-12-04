@@ -10,6 +10,7 @@ use OpenColibri\Starter\Core\Util\Assets;
 use OpenColibri\Starter\Core\Util\Composer;
 use OpenColibri\Starter\Core\Util\Database;
 use OpenColibri\Starter\Core\Util\Docker;
+use OpenColibri\Starter\Core\Util\Entity;
 use OpenColibri\Starter\Core\Util\Symfony;
 use OpenColibri\Starter\Core\Util\Yaml;
 use OpenColibri\Starter\Plugins\PluginRemoval;
@@ -132,8 +133,8 @@ final readonly class MediaInstaller implements GroupedPluginInstallerInterface, 
 
         $this->createMediaLibraryMenu($app);
 
-        foreach (['Product/ProductImage', 'Taxonomy/TaxonImage', 'User/AvatarImage'] as $entity) {
-            (new PhpFile($app->directory() . '/src/Entity/' . $entity . '.php'))
+        foreach (['ProductImage', 'TaxonImage', 'AvatarImage'] as $model) {
+            (new PhpFile($app->directory() . '/' . Entity::extending($app, 'Sylius\\Component\\Core\\Model\\' . $model)))
                 ->addTrait(\JoliCode\MediaBundle\Bridge\Sylius\Doctrine\ORM\EntityWithMediaImageTrait::class) // @phpstan-ignore class.notFound
                 ->save()
             ;

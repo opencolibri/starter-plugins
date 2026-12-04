@@ -9,6 +9,7 @@ use OpenColibri\Starter\Core\PhpFile;
 use OpenColibri\Starter\Core\Util\Composer;
 use OpenColibri\Starter\Core\Util\Database;
 use OpenColibri\Starter\Core\Util\Docker;
+use OpenColibri\Starter\Core\Util\Entity;
 use OpenColibri\Starter\Core\Util\Symfony;
 use OpenColibri\Starter\Plugins\PluginResourceCopier;
 use OpenColibri\Starter\Plugins\PluginRemoval;
@@ -21,8 +22,8 @@ final readonly class TwoFactorAuthInstaller implements GroupedPluginInstallerInt
 
     public const string TRAIT = 'BitExpert\\SyliusTwoFactorAuthPlugin\\Entity\\TwoFactorAuthTrait';
 
-    /** The user entities sylius-standard ships, which get the second factor. */
-    public const array ENTITIES = ['src/Entity/User/AdminUser.php', 'src/Entity/User/ShopUser.php'];
+    /** The Sylius models of the users, whose entities get the second factor. */
+    public const array ENTITIES = ['Sylius\\Component\\Core\\Model\\AdminUser', 'Sylius\\Component\\Core\\Model\\ShopUser'];
 
     public function name(): string
     {
@@ -70,8 +71,8 @@ final readonly class TwoFactorAuthInstaller implements GroupedPluginInstallerInt
         // The plugin config, the admin and shop firewalls second factor and its routes.
         PluginResourceCopier::copy($app, '2fa');
 
-        foreach (self::ENTITIES as $entity) {
-            (new PhpFile($app->directory() . '/' . $entity))
+        foreach (self::ENTITIES as $model) {
+            (new PhpFile($app->directory() . '/' . Entity::extending($app, $model)))
                 ->addInterface(self::INTERFACE)
                 ->addTrait(self::TRAIT)
                 ->save()

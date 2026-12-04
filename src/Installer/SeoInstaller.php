@@ -9,6 +9,7 @@ use OpenColibri\Starter\Core\PhpFile;
 use OpenColibri\Starter\Core\Util\Composer;
 use OpenColibri\Starter\Core\Util\Database;
 use OpenColibri\Starter\Core\Util\Docker;
+use OpenColibri\Starter\Core\Util\Entity;
 use OpenColibri\Starter\Core\Util\Symfony;
 use OpenColibri\Starter\Plugins\PluginResourceCopier;
 use OpenColibri\Starter\Plugins\PluginRemoval;
@@ -31,13 +32,13 @@ final readonly class SeoInstaller implements GroupedPluginInstallerInterface, Li
         PHP;
 
     /**
-     * The entities sylius-standard ships that get SEO contents or rich snippets: the interfaces and traits they get,
+     * The entities that get SEO contents or rich snippets, by the Sylius model they extend: the interfaces and traits they get,
      * the classes their methods use, and these methods, all removed again by SeoRemover.
      *
      * @var array<string, array{interfaces: list<string>, traits: list<string>, imports: list<string>, methods: string}>
      */
     public const array ENTITIES = [
-        'src/Entity/Product/Product.php' => [
+        'Sylius\\Component\\Core\\Model\\Product' => [
             'interfaces' => [self::ADAPTER . 'ReferenceableInterface', self::RICH_SNIPPET . 'RichSnippetProductSubjectInterface'],
             'traits' => [self::ADAPTER . 'ReferenceableProductTrait', self::RICH_SNIPPET . 'RichSnippetProductSubjectTrait'],
             'imports' => ['Dedi\\SyliusSEOPlugin\\Entity\\SEOContent', 'Dedi\\SyliusSEOPlugin\\Entity\\SEOContentInterface', self::RICH_SNIPPET . 'RichSnippetSubjectInterface'],
@@ -68,13 +69,13 @@ final readonly class SeoInstaller implements GroupedPluginInstallerInterface, Li
 
                 PHP . self::CREATE_CONTENT,
         ],
-        'src/Entity/Product/ProductVariant.php' => [
+        'Sylius\\Component\\Core\\Model\\ProductVariant' => [
             'interfaces' => [self::RICH_SNIPPET . 'RichSnippetProductVariantSubjectInterface'],
             'traits' => [self::RICH_SNIPPET . 'RichSnippetProductVariantSubjectTrait'],
             'imports' => [],
             'methods' => '',
         ],
-        'src/Entity/Taxonomy/Taxon.php' => [
+        'Sylius\\Component\\Core\\Model\\Taxon' => [
             'interfaces' => [self::ADAPTER . 'ReferenceableInterface', self::RICH_SNIPPET . 'RichSnippetSubjectInterface'],
             'traits' => [self::ADAPTER . 'ReferenceableTaxonTrait'],
             'imports' => ['Dedi\\SyliusSEOPlugin\\Entity\\SEOContent', 'Dedi\\SyliusSEOPlugin\\Entity\\SEOContentInterface'],
@@ -98,7 +99,7 @@ final readonly class SeoInstaller implements GroupedPluginInstallerInterface, Li
 
                 PHP . self::CREATE_CONTENT,
         ],
-        'src/Entity/Channel/Channel.php' => [
+        'Sylius\\Component\\Core\\Model\\Channel' => [
             'interfaces' => [self::ADAPTER . 'ReferenceableInterface', self::ADAPTER . 'SeoAwareChannelInterface'],
             'traits' => [self::ADAPTER . 'ReferenceableChannelTrait', self::ADAPTER . 'SeoAwareChannelTrait'],
             'imports' => ['Dedi\\SyliusSEOPlugin\\Entity\\SEOContent', 'Dedi\\SyliusSEOPlugin\\Entity\\SEOContentInterface'],
@@ -146,8 +147,8 @@ final readonly class SeoInstaller implements GroupedPluginInstallerInterface, Li
         // The plugin config and routes, and the shop layout with its SEO title.
         PluginResourceCopier::copy($app, 'seo');
 
-        foreach (self::ENTITIES as $entity => $wiring) {
-            $file = new PhpFile($app->directory() . '/' . $entity);
+        foreach (self::ENTITIES as $model => $wiring) {
+            $file = new PhpFile($app->directory() . '/' . Entity::extending($app, $model));
 
             foreach ($wiring['interfaces'] as $interface) {
                 $file->addInterface($interface);

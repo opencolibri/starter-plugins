@@ -9,6 +9,7 @@ use OpenColibri\Starter\Core\PhpFile;
 use OpenColibri\Starter\Core\Util\Composer;
 use OpenColibri\Starter\Core\Util\Database;
 use OpenColibri\Starter\Core\Util\Docker;
+use OpenColibri\Starter\Core\Util\Entity;
 use OpenColibri\Starter\Core\Util\Symfony;
 
 use function Castor\fs;
@@ -17,12 +18,12 @@ use function Castor\io;
 final readonly class MollieInstaller implements GroupedPluginInstallerInterface, LicensedPluginInstallerInterface
 {
     /**
-     * The interface and the traits the plugin needs on each sylius-standard entity.
+     * The interface and the traits the plugin needs on the entities of the application, by the Sylius model they extend.
      *
      * @var array<string, array{interface: string, traits: list<string>}>
      */
     public const array ENTITIES = [
-        'src/Entity/Order/Order.php' => [
+        'Sylius\\Component\\Core\\Model\\Order' => [
             'interface' => 'Sylius\\MolliePlugin\\Entity\\OrderInterface',
             'traits' => [
                 'Sylius\\MolliePlugin\\Entity\\MolliePaymentIdOrderTrait',
@@ -31,25 +32,26 @@ final readonly class MollieInstaller implements GroupedPluginInstallerInterface,
                 'Sylius\\MolliePlugin\\Entity\\AbandonedEmailOrderTrait',
             ],
         ],
-        'src/Entity/Payment/GatewayConfig.php' => [
+        self::GATEWAY_CONFIG => [
             'interface' => 'Sylius\\MolliePlugin\\Entity\\GatewayConfigInterface',
             'traits' => ['Sylius\\MolliePlugin\\Entity\\GatewayConfigTrait'],
         ],
-        'src/Entity/Product/Product.php' => [
+        'Sylius\\Component\\Core\\Model\\Product' => [
             'interface' => 'Sylius\\MolliePlugin\\Entity\\ProductInterface',
             'traits' => ['Sylius\\MolliePlugin\\Entity\\ProductTrait'],
         ],
-        'src/Entity/Product/ProductVariant.php' => [
+        'Sylius\\Component\\Core\\Model\\ProductVariant' => [
             'interface' => 'Sylius\\MolliePlugin\\Entity\\ProductVariantInterface',
             'traits' => ['Sylius\\MolliePlugin\\Entity\\RecurringProductVariantTrait'],
         ],
-        'src/Entity/User/AdminUser.php' => [
+        'Sylius\\Component\\Core\\Model\\AdminUser' => [
             'interface' => 'Sylius\\MolliePlugin\\Entity\\OnboardingStatusAwareInterface',
             'traits' => ['Sylius\\MolliePlugin\\Entity\\OnboardingStatusAwareTrait'],
         ],
     ];
 
-    public const string GATEWAY_CONFIG = 'src/Entity/Payment/GatewayConfig.php';
+    /** The model of the gateway configs, which also gets a constructor. */
+    public const string GATEWAY_CONFIG = 'Sylius\\Bundle\\PayumBundle\\Model\\GatewayConfig';
 
     /**
      * The initial PostgreSQL migration of the plugin adds sylius_order.abandoned_email as NOT NULL without a default,
@@ -92,8 +94,8 @@ final readonly class MollieInstaller implements GroupedPluginInstallerInterface,
         // The plugin mapping needs the entities below: clear the cache once they are there.
         Docker::run($app, 'composer require sylius/mollie-plugin --no-scripts');
 
-        foreach (self::ENTITIES as $entity => ['interface' => $interface, 'traits' => $traits]) {
-            $file = (new PhpFile($app->directory() . '/' . $entity))->addInterface($interface);
+        foreach (self::ENTITIES as $model => ['interface' => $interface, 'traits' => $traits]) {
+            $file = (new PhpFile($app->directory() . '/' . Entity::extending($app, $model)))->addInterface($interface);
 
             foreach ($traits as $trait) {
                 $file->addTrait($trait);
@@ -102,7 +104,7 @@ final readonly class MollieInstaller implements GroupedPluginInstallerInterface,
             $file->save();
         }
 
-        (new PhpFile($app->directory() . '/' . self::GATEWAY_CONFIG))
+        (new PhpFile($app->directory() . '/' . Entity::extending($app, self::GATEWAY_CONFIG)))
             ->addConstructor(<<<'PHP'
                     public function __construct()
                     {

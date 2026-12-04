@@ -10,6 +10,7 @@ use OpenColibri\Starter\Core\Util\Assets;
 use OpenColibri\Starter\Core\Util\Composer;
 use OpenColibri\Starter\Core\Util\Database;
 use OpenColibri\Starter\Core\Util\Docker;
+use OpenColibri\Starter\Core\Util\Entity;
 use OpenColibri\Starter\Core\Util\Symfony;
 
 use function Castor\io;
@@ -48,7 +49,7 @@ final readonly class ProductBundleInstaller implements GroupedPluginInstallerInt
         Composer::allowContribRecipes($app);
         Docker::run($app, 'composer require sylius/product-bundle-plugin');
 
-        (new PhpFile($app->directory() . '/src/Entity/Order/OrderItem.php'))
+        (new PhpFile($app->directory() . '/' . Entity::extending($app, 'Sylius\\Component\\Core\\Model\\OrderItem')))
             ->addInterface(\Sylius\ProductBundlePlugin\Entity\OrderItemInterface::class) // @phpstan-ignore class.notFound
             ->addTrait(\Sylius\ProductBundlePlugin\Entity\ProductBundleOrderItemsAwareTrait::class) // @phpstan-ignore class.notFound
             ->addConstructor(<<<'PHP'
@@ -64,7 +65,7 @@ final readonly class ProductBundleInstaller implements GroupedPluginInstallerInt
             ->save()
         ;
 
-        (new PhpFile($app->directory() . '/src/Entity/Product/Product.php'))
+        (new PhpFile($app->directory() . '/' . Entity::extending($app, 'Sylius\\Component\\Core\\Model\\Product')))
             ->addInterface(\Sylius\ProductBundlePlugin\Entity\ProductInterface::class) // @phpstan-ignore class.notFound
             ->addTrait(\Sylius\ProductBundlePlugin\Entity\ProductBundlesAwareTrait::class) // @phpstan-ignore class.notFound
             ->save()

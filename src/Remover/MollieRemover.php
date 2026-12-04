@@ -11,6 +11,7 @@ use OpenColibri\Starter\Core\Util\Assets;
 use OpenColibri\Starter\Core\Util\Composer;
 use OpenColibri\Starter\Core\Util\Database;
 use OpenColibri\Starter\Core\Util\Docker;
+use OpenColibri\Starter\Core\Util\Entity;
 use OpenColibri\Starter\Core\Util\Javascript;
 use OpenColibri\Starter\Core\Util\Symfony;
 use OpenColibri\Starter\Plugins\Installer\MollieInstaller;
@@ -39,14 +40,14 @@ final readonly class MollieRemover implements RemoverInterface
         $removal = PluginRemoval::start($app, 'Mollie', 'sylius/mollie-plugin', 'Sylius\MolliePlugin\Migrations');
 
         // Only the constructor the installer added: it initializes the Mollie gateway config.
-        $gatewayConfig = $app->directory() . '/' . MollieInstaller::GATEWAY_CONFIG;
+        $gatewayConfig = $app->directory() . '/' . Entity::extending($app, MollieInstaller::GATEWAY_CONFIG);
 
         if (str_contains((string) file_get_contents($gatewayConfig), 'initializeMollieGatewayConfig')) {
             (new PhpFile($gatewayConfig))->removeConstructor()->save();
         }
 
-        foreach (MollieInstaller::ENTITIES as $entity => ['interface' => $interface, 'traits' => $traits]) {
-            $file = new PhpFile($app->directory() . '/' . $entity);
+        foreach (MollieInstaller::ENTITIES as $model => ['interface' => $interface, 'traits' => $traits]) {
+            $file = new PhpFile($app->directory() . '/' . Entity::extending($app, $model));
 
             foreach ($traits as $trait) {
                 $file->removeTrait($trait);

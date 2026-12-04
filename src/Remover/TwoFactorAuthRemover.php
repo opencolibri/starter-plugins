@@ -10,6 +10,7 @@ use OpenColibri\Starter\Core\PhpFile;
 use OpenColibri\Starter\Core\Util\Composer;
 use OpenColibri\Starter\Core\Util\Database;
 use OpenColibri\Starter\Core\Util\Docker;
+use OpenColibri\Starter\Core\Util\Entity;
 use OpenColibri\Starter\Core\Util\Symfony;
 use OpenColibri\Starter\Plugins\Installer\TwoFactorAuthInstaller;
 use OpenColibri\Starter\Plugins\PluginRemoval;
@@ -39,8 +40,8 @@ final readonly class TwoFactorAuthRemover implements RemoverInterface
 
         Composer::allowContribRecipes($app);
 
-        foreach (TwoFactorAuthInstaller::ENTITIES as $entity) {
-            (new PhpFile($app->directory() . '/' . $entity))
+        foreach (TwoFactorAuthInstaller::ENTITIES as $model) {
+            (new PhpFile($app->directory() . '/' . Entity::extending($app, $model)))
                 ->removeTrait(TwoFactorAuthInstaller::TRAIT)
                 ->removeInterface(TwoFactorAuthInstaller::INTERFACE)
                 ->save()

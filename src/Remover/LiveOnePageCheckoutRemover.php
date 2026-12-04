@@ -10,6 +10,7 @@ use OpenColibri\Starter\Core\PhpFile;
 use OpenColibri\Starter\Core\Util\Assets;
 use OpenColibri\Starter\Core\Util\Composer;
 use OpenColibri\Starter\Core\Util\Docker;
+use OpenColibri\Starter\Core\Util\Entity;
 use OpenColibri\Starter\Core\Util\Symfony;
 use OpenColibri\Starter\Plugins\Installer\LiveOnePageCheckoutInstaller;
 use OpenColibri\Starter\Plugins\PluginRemoval;
@@ -36,8 +37,8 @@ final readonly class LiveOnePageCheckoutRemover implements RemoverInterface
         $removal = PluginRemoval::start($app, 'Live One Page Checkout', LiveOnePageCheckoutInstaller::PACKAGE, LiveOnePageCheckoutInstaller::MIGRATIONS);
 
         // The entities first: the cache cleared by Composer must not find traits the package no longer ships.
-        foreach (LiveOnePageCheckoutInstaller::ENTITIES as $entity => ['interface' => $interface, 'traits' => $traits]) {
-            $file = new PhpFile($app->directory() . '/' . $entity);
+        foreach (LiveOnePageCheckoutInstaller::ENTITIES as $model => ['interface' => $interface, 'traits' => $traits]) {
+            $file = new PhpFile($app->directory() . '/' . Entity::extending($app, $model));
 
             foreach ($traits as $trait) {
                 $file->removeTrait($trait);

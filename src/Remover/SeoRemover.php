@@ -10,6 +10,7 @@ use OpenColibri\Starter\Core\PhpFile;
 use OpenColibri\Starter\Core\Util\Composer;
 use OpenColibri\Starter\Core\Util\Database;
 use OpenColibri\Starter\Core\Util\Docker;
+use OpenColibri\Starter\Core\Util\Entity;
 use OpenColibri\Starter\Core\Util\Symfony;
 use OpenColibri\Starter\Plugins\Installer\SeoInstaller;
 use OpenColibri\Starter\Plugins\PluginRemoval;
@@ -39,10 +40,10 @@ final readonly class SeoRemover implements RemoverInterface
 
         Composer::allowContribRecipes($app);
 
-        foreach (SeoInstaller::ENTITIES as $entity => $wiring) {
+        foreach (SeoInstaller::ENTITIES as $model => $wiring) {
             preg_match_all('/function\s+(\w+)\s*\(/', $wiring['methods'], $methods);
 
-            $file = (new PhpFile($app->directory() . '/' . $entity))->removeMethod(...$methods[1]);
+            $file = (new PhpFile($app->directory() . '/' . Entity::extending($app, $model)))->removeMethod(...$methods[1]);
 
             foreach ($wiring['traits'] as $trait) {
                 $file->removeTrait($trait);
