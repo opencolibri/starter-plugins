@@ -16,7 +16,7 @@ use function Castor\run;
  * Asks which payment gateways the app should have when a Sylius service is added with
  * "castor docker:service:install sylius", then brings the scaffolded app to them once Sylius is ready.
  *
- * Sylius-Standard 2.3+ already requires the gateways (Stripe, Mollie, PayPal…): the ones not picked are removed with
+ * Sylius-Standard 2.3+ already requires the gateways (Adyen, Stripe, Mollie, PayPal): the ones not picked are removed with
  * sylius:remove, and only the picked ones it lacks are added with sylius:add.
  */
 final readonly class PaymentGatewaysSyliusInstallerExtension implements SyliusInstallerExtensionInterface
