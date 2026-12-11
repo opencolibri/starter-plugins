@@ -54,6 +54,7 @@ use OpenColibri\Starter\Plugins\Remover\PaypalRemover;
 use OpenColibri\Starter\Plugins\Remover\PickupPointRemover;
 use OpenColibri\Starter\Plugins\Remover\PluginRemoverDescriptor;
 use OpenColibri\Starter\Plugins\Remover\RecaptchaRemover;
+use OpenColibri\Starter\Plugins\Remover\RefundRemover;
 use OpenColibri\Starter\Plugins\Remover\SeoRemover;
 use OpenColibri\Starter\Plugins\Remover\SitemapRemover;
 use OpenColibri\Starter\Plugins\Remover\StripeRemover;
@@ -109,6 +110,7 @@ function initialize(AfterBootEvent $afterBootEvent): void
     PluginTasks::addRemover(new PaypalRemover());
     PluginTasks::addRemover(new PickupPointRemover());
     PluginTasks::addRemover(new RecaptchaRemover());
+    PluginTasks::addRemover(new RefundRemover());
     PluginTasks::addRemover(new SeoRemover());
     PluginTasks::addRemover(new SitemapRemover());
     PluginTasks::addRemover(new StripeRemover());
@@ -121,7 +123,7 @@ function initialize(AfterBootEvent $afterBootEvent): void
 
         if (null !== $descriptor) {
             PluginTasks::addInstaller($descriptor->installer instanceof \ReflectionFunction
-                ? new CallablePluginInstaller($descriptor->attribute->name, $descriptor->installer->getClosure(), $descriptor->attribute->description, $descriptor->attribute->package, $descriptor->attribute->group, $descriptor->attribute->license)
+                ? new CallablePluginInstaller($descriptor->attribute->name, $descriptor->installer->getClosure(), $descriptor->attribute->description, $descriptor->attribute->package, $descriptor->attribute->group, $descriptor->attribute->license, $descriptor->attribute->requires)
                 : $descriptor->installer);
         }
 
@@ -149,7 +151,7 @@ function resolve_plugin_installer(\ReflectionFunction|\ReflectionClass $reflecti
         return new PluginInstallerDescriptor($attribute, $installer);
     }
 
-    return new PluginInstallerDescriptor($attribute, new CallablePluginInstaller($attribute->name, static fn(App $app) => $installer($app), $attribute->description, $attribute->package, $attribute->group, $attribute->license));
+    return new PluginInstallerDescriptor($attribute, new CallablePluginInstaller($attribute->name, static fn(App $app) => $installer($app), $attribute->description, $attribute->package, $attribute->group, $attribute->license, $attribute->requires));
 }
 
 function resolve_plugin_remover(\ReflectionFunction|\ReflectionClass $reflection): ?PluginRemoverDescriptor

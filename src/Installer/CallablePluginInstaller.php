@@ -9,7 +9,7 @@ use OpenColibri\Starter\Core\App;
 /**
  * A plugin installer declared with #[AsPluginInstaller].
  */
-final readonly class CallablePluginInstaller implements GroupedPluginInstallerInterface, LicensedPluginInstallerInterface
+final readonly class CallablePluginInstaller implements GroupedPluginInstallerInterface, LicensedPluginInstallerInterface, DependentPluginInstallerInterface
 {
     public function __construct(
         public string $name,
@@ -18,6 +18,8 @@ final readonly class CallablePluginInstaller implements GroupedPluginInstallerIn
         public ?string $package = null,
         public ?string $group = null,
         public ?string $license = null,
+        /** @var list<string> */
+        public array $requires = [],
     ) {}
 
     public function name(): string
@@ -43,6 +45,11 @@ final readonly class CallablePluginInstaller implements GroupedPluginInstallerIn
     public function license(): ?string
     {
         return $this->license;
+    }
+
+    public function requires(): array
+    {
+        return $this->requires;
     }
 
     public function __invoke(App $app): void

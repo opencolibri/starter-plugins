@@ -16,5 +16,7 @@ class AsPluginInstaller
         public ?string $group = null,
         /** The SPDX identifier of the license of the plugin (MIT, BUSL-1.1...), displayed next to it in the plugin lists. */
         public ?string $license = null,
+        /** @var list<string> the plugins this plugin requires (see DependentPluginInstallerInterface), installed first */
+        public array $requires = [],
     ) {}
 }

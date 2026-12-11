@@ -12,11 +12,10 @@ use OpenColibri\Starter\Core\Util\Database;
 use OpenColibri\Starter\Core\Util\Docker;
 use OpenColibri\Starter\Core\Util\Entity;
 use OpenColibri\Starter\Core\Util\Symfony;
-use OpenColibri\Starter\Plugins\Tasks\PluginTasks;
 
 use function Castor\io;
 
-final readonly class AdyenInstaller implements GroupedPluginInstallerInterface, LicensedPluginInstallerInterface
+final readonly class AdyenInstaller implements GroupedPluginInstallerInterface, LicensedPluginInstallerInterface, DependentPluginInstallerInterface
 {
     /** The model the plugin adds the commodity code of Level 2/3 card data to. */
     public const string PRODUCT_VARIANT = 'Sylius\\Component\\Core\\Model\\ProductVariant';
@@ -53,17 +52,23 @@ final readonly class AdyenInstaller implements GroupedPluginInstallerInterface, 
         return self::PAYMENT;
     }
 
+    /**
+     * Its composer.json requires the Refund plugin: sylius:plugin:add installs it first, so the application requires
+     * it too, the way Sylius-Standard does, and removing Adyen keeps it.
+     */
+    public function requires(): array
+    {
+        return ['refund'];
+    }
+
     public function __invoke(App $app): void
     {
         io()->title('Adding Adyen plugin');
 
         Composer::allowContribRecipes($app);
-        // The plugin requires the Refund plugin: require it too, the way Sylius-Standard does, so removing Adyen
-        // keeps it. Clear the cache once the product variant maps the commodity code.
-        $packages = \in_array('refund', PluginTasks::installed($app->directory()), true)
-            ? 'sylius/adyen-plugin'
-            : 'sylius/adyen-plugin sylius/refund-plugin';
-        Docker::run($app, \sprintf('composer require %s --no-scripts', $packages));
+        // The Refund plugin it requires is installed first (see requires()). Clear the cache once the product variant
+        // maps the commodity code.
+        Docker::run($app, 'composer require sylius/adyen-plugin --no-scripts');
 
         (new PhpFile($app->directory() . '/' . Entity::extending($app, self::PRODUCT_VARIANT)))
             ->addInterface(self::INTERFACE)

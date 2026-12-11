@@ -10,10 +10,12 @@ use OpenColibri\Starter\Core\App;
 use OpenColibri\Starter\Core\Component\ComponentChoices;
 use OpenColibri\Starter\Core\Component\InstallerInterface;
 use OpenColibri\Starter\Core\Component\RemoverInterface;
+use OpenColibri\Starter\Plugins\Installer\DependentPluginInstallerInterface;
 use OpenColibri\Starter\Plugins\Installer\GroupedPluginInstallerInterface;
 use OpenColibri\Starter\Plugins\Installer\LicensedPluginInstallerInterface;
 use OpenColibri\Starter\Plugins\Installer\PluginInstallerInterface;
 use OpenColibri\Starter\Plugins\PluginCategory;
+use OpenColibri\Starter\Plugins\PluginDependencies;
 
 use function Castor\io;
 
@@ -50,7 +52,7 @@ final class PluginTasks
                     self::removeUnchecked($app, $unchecked);
                 }
 
-                foreach ($plugins as $plugin) {
+                foreach (self::withRequirements($app, $plugins) as $plugin) {
                     if (!isset($installers[$plugin])) {
                         io()->warning(\sprintf('Unknown plugin "%s", skipping.', $plugin));
 
@@ -79,7 +81,9 @@ final class PluginTasks
                     );
                 }
 
-                foreach ($plugins as $plugin) {
+                self::assertRemovable($plugins, self::installed($app->directory()));
+
+                foreach (self::dependencies()->removalOrder($plugins) as $plugin) {
                     if (!isset($removers[$plugin])) {
                         io()->warning(\sprintf('Unknown plugin "%s", skipping.', $plugin));
 
@@ -123,6 +127,14 @@ final class PluginTasks
             multiSelect: true,
         );
 
+        $kept = array_values(array_intersect(self::dependencies()->missingRequirements($wanted), $installed));
+
+        foreach ($kept as $plugin) {
+            io()->note(\sprintf('Keeping %s: %s requires it.', $plugin, implode(', ', self::dependencies()->dependents($plugin, $wanted))));
+        }
+
+        $wanted = self::dependencies()->withRequirements($wanted);
+
         return [
             array_values(array_diff($wanted, $installed)),
             array_values(array_diff($installed, $wanted)),
@@ -147,9 +159,95 @@ final class PluginTasks
             return;
         }
 
-        foreach ($removable as $plugin) {
+        foreach (self::dependencies()->removalOrder($removable) as $plugin) {
             (self::$removers[$plugin])($app);
         }
+    }
+
+    /**
+     * The plugins to install with the ones they require first: a required plugin the application already has is not
+     * installed again, unlike a plugin asked for.
+     *
+     * @param list<string> $plugins
+     *
+     * @return list<string>
+     */
+    private static function withRequirements(App $app, array $plugins): array
+    {
+        $dependencies = self::dependencies();
+        $missing = $dependencies->missingRequirements($plugins);
+
+        if ([] === $missing) {
+            return $plugins;
+        }
+
+        $installed = self::installed($app->directory());
+
+        foreach ($missing as $plugin) {
+            $dependents = implode(', ', $dependencies->dependents($plugin, $plugins));
+
+            if (!isset(self::$installers[$plugin])) {
+                throw new \RuntimeException(\sprintf('Nothing installed: %s requires the unknown "%s" plugin.', $dependents, $plugin));
+            }
+
+            if (\in_array($plugin, $installed, true)) {
+                continue;
+            }
+
+            io()->note(\sprintf('%s requires %s: installing it first.', $dependents, $plugin));
+        }
+
+        return array_values(array_filter(
+            $dependencies->withRequirements($plugins),
+            static fn(string $plugin): bool => \in_array($plugin, $plugins, true) || !\in_array($plugin, $installed, true),
+        ));
+    }
+
+    /**
+     * @param list<string> $plugins   the plugins to remove
+     * @param list<string> $installed the installed plugins
+     *
+     * @throws \RuntimeException when an installed plugin that stays requires one of them: nothing is removed
+     */
+    private static function assertRemovable(array $plugins, array $installed): void
+    {
+        $blocked = self::dependencies()->blockedRemovals($plugins, $installed);
+
+        if ([] === $blocked) {
+            return;
+        }
+
+        $reasons = [];
+
+        foreach ($blocked as $plugin => $dependents) {
+            $reasons[] = \sprintf('%s is required by %s', $plugin, implode(', ', $dependents));
+        }
+
+        $all = self::dependencies()->removalOrder(array_values(array_unique([...array_merge(...array_values($blocked)), ...$plugins])));
+
+        throw new \RuntimeException(\sprintf('Nothing removed: %s. Remove them together with "castor sylius:plugin:remove %s".', implode('; ', $reasons), implode(' ', $all)));
+    }
+
+    /**
+     * The plugins each plugin requires (DependentPluginInstallerInterface::requires()).
+     */
+    public static function dependencies(): PluginDependencies
+    {
+        return new PluginDependencies(self::requirements());
+    }
+
+    /**
+     * @return array<string, list<string>> the plugins each plugin sylius:plugin:add can install requires, sorted by name
+     */
+    public static function requirements(): array
+    {
+        $requirements = array_map(
+            static fn(PluginInstallerInterface $installer): array => $installer instanceof DependentPluginInstallerInterface ? $installer->requires() : [],
+            self::$installers,
+        );
+        ksort($requirements);
+
+        return $requirements;
     }
 
     /**
