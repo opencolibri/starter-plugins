@@ -16,6 +16,8 @@ interface GroupedPluginInstallerInterface extends PluginInstallerInterface
 
     public const string CATALOG = 'catalog';
 
+    public const string SHIPPING = 'shipping';
+
     public const string ORDERS = 'orders';
 
     public const string DEVELOPER = 'developer';

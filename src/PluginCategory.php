@@ -17,6 +17,7 @@ enum PluginCategory: string
     case Payment = GroupedPluginInstallerInterface::PAYMENT;
     case Security = GroupedPluginInstallerInterface::SECURITY;
     case Catalog = GroupedPluginInstallerInterface::CATALOG;
+    case Shipping = GroupedPluginInstallerInterface::SHIPPING;
     case Orders = GroupedPluginInstallerInterface::ORDERS;
     case Developer = GroupedPluginInstallerInterface::DEVELOPER;
 
@@ -26,6 +27,7 @@ enum PluginCategory: string
             self::Payment => 'Payment gateways',
             self::Security => 'Security and privacy',
             self::Catalog => 'Catalog and content',
+            self::Shipping => 'Shipping',
             self::Orders => 'Orders and customers',
             self::Developer => 'Developer tools',
         };
@@ -37,6 +39,7 @@ enum PluginCategory: string
             self::Payment => 'Take payments online: each gateway adds its payment method.',
             self::Security => 'Protect the accounts and the forms, and handle personal data.',
             self::Catalog => 'Pages, media, SEO and product bundles around the catalog.',
+            self::Shipping => 'Deliver the orders: carriers and pickup points at checkout.',
             self::Orders => 'What happens after the checkout, and what customers keep.',
             self::Developer => 'Tooling and monitoring for the people who build the shop.',
         };

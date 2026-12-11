@@ -1,0 +1,2 @@
+setono_sylius_pickup_point:
+    resource: "@SetonoSyliusPickupPointPlugin/config/routes.yaml"

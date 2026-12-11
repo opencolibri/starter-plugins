@@ -1,0 +1,11 @@
+# The plugin finds the providers of the installed carrier bundles (setono/dao-bundle, setono/gls-webservice-bundle,
+# setono/post-nord-bundle). The Faker provider returns fake pickup points to try the checkout: never in production.
+when@dev:
+    setono_sylius_pickup_point:
+        providers:
+            faker: true
+
+when@test:
+    setono_sylius_pickup_point:
+        providers:
+            faker: true
