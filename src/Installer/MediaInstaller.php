@@ -6,6 +6,7 @@ namespace OpenColibri\Starter\Plugins\Installer;
 
 use OpenColibri\Starter\Core\App;
 use OpenColibri\Starter\Core\PhpFile;
+use OpenColibri\Starter\Core\Util\AdminMenu;
 use OpenColibri\Starter\Core\Util\AppClass;
 use OpenColibri\Starter\Core\Util\Assets;
 use OpenColibri\Starter\Core\Util\Composer;
@@ -163,6 +164,7 @@ final readonly class MediaInstaller implements GroupedPluginInstallerInterface, 
     /**
      * The media library entry of the admin menu, in a listener of its own: never in one the application may already
      * have, and not again when a class of src/ (moved or renamed by the developer) already adds the library route.
+     * It goes next to the admin menu listeners of the application, in the namespace of its PSR-4 autoload.
      */
     private function createMediaLibraryMenu(App $app): void
     {
@@ -170,12 +172,14 @@ final readonly class MediaInstaller implements GroupedPluginInstallerInterface, 
             return;
         }
 
+        $path = AdminMenu::listenerPath($app, 'MediaLibraryMenuListener');
+
         fs()->dumpFile(
-            $app->directory() . '/src/Menu/Admin/MediaLibraryMenuListener.php',
-            <<<'PHP'
+            $app->directory() . '/' . $path,
+            \sprintf(<<<'PHP'
                 <?php
 
-                namespace App\Menu\Admin;
+                namespace %s;
 
                 use Knp\Menu\ItemInterface;
                 use Sylius\Bundle\UiBundle\Menu\Event\MenuBuilderEvent;
@@ -207,7 +211,7 @@ final readonly class MediaInstaller implements GroupedPluginInstallerInterface, 
                     }
                 }
 
-                PHP
+                PHP, AppClass::namespaceOf($app, $path)),
         );
     }
 }
