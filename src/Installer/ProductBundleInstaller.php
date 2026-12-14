@@ -12,6 +12,7 @@ use OpenColibri\Starter\Core\Util\Database;
 use OpenColibri\Starter\Core\Util\Docker;
 use OpenColibri\Starter\Core\Util\Entity;
 use OpenColibri\Starter\Core\Util\Symfony;
+use OpenColibri\Starter\Plugins\PluginRemoval;
 
 use function Castor\io;
 
@@ -46,6 +47,9 @@ final readonly class ProductBundleInstaller implements GroupedPluginInstallerInt
     {
         io()->title('Adding Product Bundle plugin');
 
+        // The mapped schema before the plugin, to generate the migration of its tables if its own are not run.
+        $schema = Database::mappedSchema($app);
+
         Composer::allowContribRecipes($app);
         Docker::run($app, 'composer require sylius/product-bundle-plugin');
 
@@ -74,5 +78,12 @@ final readonly class ProductBundleInstaller implements GroupedPluginInstallerInt
         Docker::run($app, 'yarn install');
         Assets::build($app);
         Symfony::cacheClear($app);
+
+        // The plugin migrations are run with the others, unless the application does not let Sylius plugins prepend
+        // theirs (sylius_core.prepend_doctrine_migrations: false): then generate the migration of the tables still
+        // missing.
+        Database::migrate($app);
+        Database::generatePluginMigration($app, PluginRemoval::addDescription('Product Bundle'), $schema);
+        Database::migrate($app);
     }
 }
