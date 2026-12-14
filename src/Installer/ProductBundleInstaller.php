@@ -13,11 +13,36 @@ use OpenColibri\Starter\Core\Util\Docker;
 use OpenColibri\Starter\Core\Util\Entity;
 use OpenColibri\Starter\Core\Util\Symfony;
 use OpenColibri\Starter\Plugins\PluginRemoval;
+use PhpParser\Node\Expr\MethodCall;
+use PhpParser\Node\Identifier;
+use PhpParser\Node\Stmt;
 
 use function Castor\io;
 
 final readonly class ProductBundleInstaller implements GroupedPluginInstallerInterface, LicensedPluginInstallerInterface
 {
+    public const string LABEL = 'Product Bundle';
+
+    public const string PACKAGE = 'sylius/product-bundle-plugin';
+
+    /** The namespace of the migrations the plugin ships (MySQL and PostgreSQL). */
+    public const string MIGRATIONS = 'Sylius\\ProductBundlePlugin\\Migrations';
+
+    /** The statement the order item constructor runs for the plugin. */
+    public const string ORDER_ITEM_INITIALIZATION = '$this->initializeProductBundleOrderItems();';
+
+    /** @var array<string, array{interface: string, traits: list<string>}> the plugin wiring, by Sylius model */
+    public const array ENTITIES = [
+        'Sylius\\Component\\Core\\Model\\OrderItem' => [
+            'interface' => 'Sylius\\ProductBundlePlugin\\Entity\\OrderItemInterface',
+            'traits' => ['Sylius\\ProductBundlePlugin\\Entity\\ProductBundleOrderItemsAwareTrait'],
+        ],
+        'Sylius\\Component\\Core\\Model\\Product' => [
+            'interface' => 'Sylius\\ProductBundlePlugin\\Entity\\ProductInterface',
+            'traits' => ['Sylius\\ProductBundlePlugin\\Entity\\ProductBundlesAwareTrait'],
+        ],
+    ];
+
     public function name(): string
     {
         return 'product_bundle';
@@ -30,7 +55,7 @@ final readonly class ProductBundleInstaller implements GroupedPluginInstallerInt
 
     public function package(): string
     {
-        return 'sylius/product-bundle-plugin';
+        return self::PACKAGE;
     }
 
     public function license(): string
@@ -51,29 +76,22 @@ final readonly class ProductBundleInstaller implements GroupedPluginInstallerInt
         $schema = Database::mappedSchema($app);
 
         Composer::allowContribRecipes($app);
-        Docker::run($app, 'composer require sylius/product-bundle-plugin');
+        Docker::run($app, 'composer require ' . self::PACKAGE);
 
-        (new PhpFile($app->directory() . '/' . Entity::extending($app, 'Sylius\\Component\\Core\\Model\\OrderItem')))
-            ->addInterface(\Sylius\ProductBundlePlugin\Entity\OrderItemInterface::class) // @phpstan-ignore class.notFound
-            ->addTrait(\Sylius\ProductBundlePlugin\Entity\ProductBundleOrderItemsAwareTrait::class) // @phpstan-ignore class.notFound
-            ->addConstructor(<<<'PHP'
+        foreach (self::ENTITIES as $model => ['interface' => $interface, 'traits' => $traits]) {
+            $file = new PhpFile($app->directory() . '/' . Entity::extending($app, $model));
+            $file->addInterface($interface);
 
-                    public function __construct()
-                    {
-                        parent::__construct();
+            foreach ($traits as $trait) {
+                $file->addTrait($trait);
+            }
 
-                        $this->initializeProductBundleOrderItems();
-                    }
+            if ('Sylius\\Component\\Core\\Model\\OrderItem' === $model) {
+                self::initializeOrderItems($file);
+            }
 
-                PHP)
-            ->save()
-        ;
-
-        (new PhpFile($app->directory() . '/' . Entity::extending($app, 'Sylius\\Component\\Core\\Model\\Product')))
-            ->addInterface(\Sylius\ProductBundlePlugin\Entity\ProductInterface::class) // @phpstan-ignore class.notFound
-            ->addTrait(\Sylius\ProductBundlePlugin\Entity\ProductBundlesAwareTrait::class) // @phpstan-ignore class.notFound
-            ->save()
-        ;
+            $file->save();
+        }
 
         Docker::run($app, 'yarn install');
         Assets::build($app);
@@ -83,7 +101,47 @@ final readonly class ProductBundleInstaller implements GroupedPluginInstallerInt
         // theirs (sylius_core.prepend_doctrine_migrations: false): then generate the migration of the tables still
         // missing.
         Database::migrate($app);
-        Database::generatePluginMigration($app, PluginRemoval::addDescription('Product Bundle'), $schema);
+        Database::generatePluginMigration($app, PluginRemoval::addDescription(self::LABEL), $schema);
         Database::migrate($app);
+    }
+
+    /**
+     * The order item initializes the collection of the plugin: in a constructor of its own, or at the end of the one it
+     * has.
+     */
+    private static function initializeOrderItems(PhpFile $orderItem): void
+    {
+        try {
+            $constructor = $orderItem->findMethod('__construct');
+        } catch (\RuntimeException) {
+            $orderItem->addConstructor(<<<'PHP'
+
+                    public function __construct()
+                    {
+                        parent::__construct();
+
+                        $this->initializeProductBundleOrderItems();
+                    }
+
+                PHP);
+
+            return;
+        }
+
+        foreach ($constructor->stmts ?? [] as $statement) {
+            if (self::isOrderItemInitialization($statement)) {
+                return;
+            }
+        }
+
+        $orderItem->appendToMethod('__construct', self::ORDER_ITEM_INITIALIZATION);
+    }
+
+    public static function isOrderItemInitialization(Stmt $statement): bool
+    {
+        return $statement instanceof Stmt\Expression
+            && $statement->expr instanceof MethodCall
+            && $statement->expr->name instanceof Identifier
+            && 'initializeProductBundleOrderItems' === $statement->expr->name->toString();
     }
 }

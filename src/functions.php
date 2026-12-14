@@ -58,6 +58,7 @@ use OpenColibri\Starter\Plugins\Remover\MondialRelayRemover;
 use OpenColibri\Starter\Plugins\Remover\PaypalRemover;
 use OpenColibri\Starter\Plugins\Remover\PickupPointRemover;
 use OpenColibri\Starter\Plugins\Remover\PluginRemoverDescriptor;
+use OpenColibri\Starter\Plugins\Remover\ProductBundleRemover;
 use OpenColibri\Starter\Plugins\Remover\RecaptchaRemover;
 use OpenColibri\Starter\Plugins\Remover\RefundRemover;
 use OpenColibri\Starter\Plugins\Remover\SeoRemover;
@@ -120,6 +121,7 @@ function initialize(AfterBootEvent $afterBootEvent): void
     PluginTasks::addRemover(new MondialRelayRemover());
     PluginTasks::addRemover(new PaypalRemover());
     PluginTasks::addRemover(new PickupPointRemover());
+    PluginTasks::addRemover(new ProductBundleRemover());
     PluginTasks::addRemover(new RecaptchaRemover());
     PluginTasks::addRemover(new RefundRemover());
     PluginTasks::addRemover(new SeoRemover());
