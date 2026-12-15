@@ -22,24 +22,7 @@ final readonly class ShippingExportInstaller implements GroupedPluginInstallerIn
 {
     public const string PACKAGE = 'bitbag/shipping-export-plugin';
 
-    /** The 4.x versions support Sylius 2. */
-    public const string CONSTRAINT = '^4.0';
-
     public const string BUNDLE = 'BitBag\\SyliusShippingExportPlugin\\BitBagSyliusShippingExportPlugin';
-
-    /**
-     * The Symfony UX packages its 4.x versions require at 2.x, while Sylius 2.3 installs their 3.x: the only packages
-     * the install changes besides it.
-     *
-     * TODO: require the plugin alone once BitBag allows Symfony UX 3
-     *  (https://github.com/BitBagCommerce/SyliusShippingExportPlugin/pull/63).
-     */
-    public const array UX_PACKAGES = [
-        'symfony/stimulus-bundle',
-        'symfony/ux-autocomplete',
-        'symfony/ux-live-component',
-        'symfony/ux-twig-component',
-    ];
 
     public const string LABEL = 'Shipping Export';
 
@@ -86,10 +69,7 @@ final readonly class ShippingExportInstaller implements GroupedPluginInstallerIn
         Composer::allowContribRecipes($app);
         // Its contrib recipe dates from Sylius 1: write its files below, with the admin path of the application, and
         // clear the cache once they are there.
-        // Until it allows Symfony UX 3, its UX packages go down to 2.x, which Sylius 2.3 also accepts: update only them
-        // with it, rather than every dependency of the application.
-        Docker::run($app, \sprintf('composer require %s --no-update', escapeshellarg(self::PACKAGE . ':' . self::CONSTRAINT)));
-        Docker::run($app, \sprintf('composer update %s %s --no-scripts', self::PACKAGE, implode(' ', self::UX_PACKAGES)));
+        Docker::run($app, \sprintf('composer require %s --no-scripts', self::PACKAGE));
         Symfony::addBundle($app, self::BUNDLE);
 
         fs()->dumpFile($app->directory() . '/' . self::CONFIG, <<<'YAML'

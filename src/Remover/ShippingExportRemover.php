@@ -68,8 +68,6 @@ final readonly class ShippingExportRemover implements RemoverInterface
 
         Composer::allowContribRecipes($app);
         Docker::run($app, 'composer remove ' . ShippingExportInstaller::PACKAGE);
-        // The Symfony UX packages its install took down to 2.x go back up to the versions Sylius installs.
-        Docker::run($app, \sprintf('composer update %s --no-scripts', implode(' ', ShippingExportInstaller::UX_PACKAGES)));
         Symfony::cacheClear($app);
         $removal->finish($app);
     }
