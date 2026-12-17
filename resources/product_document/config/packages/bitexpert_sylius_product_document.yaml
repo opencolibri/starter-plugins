@@ -1,0 +1,4 @@
+# The document types, the documents of the product form and the downloads of the product page. The documents are
+# uploaded in public/media/documents.
+imports:
+    - { resource: "@BitExpertSyliusProductDocumentPlugin/config/config.yaml" }

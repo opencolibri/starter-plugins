@@ -1,0 +1,6 @@
+# The admin routes of the plugin are prefixed with a hard-coded /admin.
+bitexpert_product_document_admin:
+    resource: "@BitExpertSyliusProductDocumentPlugin/config/routes/admin.yaml"
+
+bitexpert_product_document_shop:
+    resource: "@BitExpertSyliusProductDocumentPlugin/config/routes/shop.yaml"
