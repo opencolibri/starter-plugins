@@ -8,7 +8,7 @@ use OpenColibri\Starter\Plugins\Installer\GroupedPluginInstallerInterface;
 use OpenColibri\Starter\Plugins\Installer\PluginInstallerInterface;
 
 /**
- * The categories of the plugins, for plugin pickers: the sections of docs/commands/plugins.md, in the same order. A
+ * The categories of the plugins, for plugin pickers: the category pages of docs/plugins/, in the same order. A
  * plugin gives its category with GroupedPluginInstallerInterface::group() (the "group" of #[AsPluginInstaller]); a
  * plugin of a category this enum does not know keeps it, labelled from its name.
  */

@@ -29,7 +29,7 @@ final class PluginCategoryTest extends TestCase
 
         foreach ($installers as $installer) {
             static::assertInstanceOf(GroupedPluginInstallerInterface::class, $installer, \sprintf('The "%s" plugin has no category.', $installer->name()));
-            static::assertNotNull(PluginCategory::tryFrom((string) $installer->group()), \sprintf('The "%s" plugin has an unknown category: add it to %s and to docs/commands/plugins.md.', $installer->name(), PluginCategory::class));
+            static::assertNotNull(PluginCategory::tryFrom((string) $installer->group()), \sprintf('The "%s" plugin has an unknown category: add it to %s and to the docs/plugins/ category pages.', $installer->name(), PluginCategory::class));
         }
     }
 

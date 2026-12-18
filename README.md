@@ -12,7 +12,7 @@ castor composer require opencolibri/starter-plugins
 
 Or install every Colibri Starter package at once with `opencolibri/starter`.
 
-Read the [documentation](https://github.com/opencolibri/starter/blob/main/docs/commands/plugins.md) for usage.
+Read the [documentation](https://github.com/opencolibri/starter/blob/main/docs/plugins/index.md) for usage.
 
 ## Contributing
 
